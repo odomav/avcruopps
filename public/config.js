@@ -3,7 +3,7 @@ window.OPPORTUNITY_SITE = {
   siteName: 'AVCruOpps',
   supabaseUrl: 'https://akfuzkekliiornfvlrsh.supabase.co',
   publishableKey: 'sb_publishable_QGI3G3w8IHYyqMAFl8pIyw_t_Ly4dFF',
-  heroLead: 'A public window into the crew roles Odom Audio Visual is opening to freelance professionals. Explore what is published, then join our freelancer network in the secure OAV portal.',
+  heroLead: 'Search public freelance crew roles from Odom Audio Visual. Review the schedule here, then use the secure portal to join and respond.',
   joinLabel: 'Create freelancer account / apply',
   exploreCopy: 'Read each published crew role, its project, location, schedule, and public requirements.',
   joinCopy: 'Create an Odom AV account as a freelancer, then tell us about your skills and where you work.',
