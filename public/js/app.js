@@ -7,7 +7,7 @@
   const date = value => value ? new Intl.DateTimeFormat('en-US', {timeZone:'America/New_York',month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'}).format(new Date(value)) : 'To be announced';
   const shortDate = value => value ? new Intl.DateTimeFormat('en-US', {timeZone:'America/New_York',month:'short',day:'numeric',year:'numeric'}).format(new Date(value)) : 'To be announced';
   const safeUrl = value => { try {const url = new URL(value); return url.protocol === 'https:' ? url.href : '#'} catch {return '#'} };
-  const portal = 'https://odomav-admin.onrender.com/';
+  const portal = 'https://ops.odomav.com/';
   const join = `${portal}?join=${encodeURIComponent(cfg.kind)}`;
   const signIn = `${portal}?workspace=${encodeURIComponent(cfg.kind)}`;
   const isBiz = cfg.kind === 'subcontractor';
