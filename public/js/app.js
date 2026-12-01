@@ -14,7 +14,7 @@
   // Keep older public links useful while all account actions live in the OAV portal.
   const oldPath = location.pathname.replace(/\/+$/, '') || '/';
   if (['/apply', '/apply.html'].includes(oldPath)) { location.replace(join); return; }
-  if (['/sign-in', '/sign-in.html', '/my-bids', '/my-bids.html', '/staff', '/assignments', '/assignment'].includes(oldPath) || oldPath.startsWith('/oav/')) { location.replace(signIn); return; }
+  if (['/sign-in', '/sign-in.html', '/my-bids', '/my-bids.html', '/bid.html', '/auth/handoff.html', '/staff', '/assignments', '/assignment'].includes(oldPath) || oldPath.startsWith('/oav/')) { location.replace(signIn); return; }
   if (oldPath === '/opportunities' || oldPath === '/opportunities.html') history.replaceState(null, '', '/#opportunities');
   const oldNotice = oldPath.match(/^\/notices\/([^/]+)(?:\/bid)?$/);
   if (isBiz && oldNotice) history.replaceState(null, '', `/?sol=${encodeURIComponent(decodeURIComponent(oldNotice[1]))}#opportunities`);

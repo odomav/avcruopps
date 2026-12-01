@@ -37,6 +37,30 @@ services:
       - type: rewrite
         source: /oav/*
         destination: /index.html
+      - type: rewrite
+        source: /apply.html
+        destination: /index.html
+      - type: rewrite
+        source: /sign-in.html
+        destination: /index.html
+      - type: rewrite
+        source: /my-bids.html
+        destination: /index.html
+      - type: rewrite
+        source: /bid.html
+        destination: /index.html
+      - type: rewrite
+        source: /notice.html
+        destination: /index.html
+      - type: rewrite
+        source: /opportunities.html
+        destination: /index.html
+      - type: rewrite
+        source: /help.html
+        destination: /index.html
+      - type: rewrite
+        source: /auth/handoff.html
+        destination: /index.html
     headers:
       - path: /*
         name: X-Content-Type-Options
