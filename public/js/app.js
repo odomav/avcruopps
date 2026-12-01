@@ -26,14 +26,13 @@
   $('hero-lead').textContent = cfg.heroLead;
   $('hero-join').textContent = cfg.joinLabel;
   $('hero-join').href = join;
-  $('hero-note').innerHTML = `Already ${isBiz ? 'a subcontractor' : 'a crew member or freelancer'}? <a href="${signIn}">Sign in to your ${isBiz ? 'subcontractor' : 'freelancer'} workspace</a>.`;
+  $('hero-note').innerHTML = `Already ${isBiz ? 'a subcontractor' : 'a crew member or freelancer'}? <a href="${signIn}">Sign in to your ${isBiz ? 'subcontractor' : 'freelancer'} workspace</a>. New here? <a href="${join}">Create an account</a>.`;
+  $('breadcrumb-kind').textContent = isBiz ? 'Subcontractor opportunities' : 'Freelancer opportunities';
   $('quick-explore').textContent = cfg.exploreCopy;
   $('quick-join').textContent = cfg.joinCopy;
   $('quick-connect').textContent = cfg.connectCopy;
   $('opportunities-intro').textContent = cfg.listIntro;
   $('process-intro').textContent = cfg.processIntro;
-  $('process-join').textContent = cfg.joinLabel;
-  $('process-join').href = join;
   $('cta-copy').textContent = cfg.ctaCopy;
   $('cta-join').textContent = cfg.joinLabel;
   $('cta-join').href = join;
@@ -56,6 +55,7 @@
     return ({published:'Open',closed:'Closed',awarded:'Awarded'})[row.website_status] || 'Open';
   }
   function locationOf(row) {return (isBiz ? row.location : row.general_location) || 'Location to be announced'}
+  function categoryOf(row) {return row.category || (isBiz ? 'Subcontractor work' : 'Crew work')}
   function titleOf(row) {return isBiz ? row.title : `${row.role_name || 'Crew role'} · ${row.title || 'Odom AV project'}`}
   function summaryOf(row) {return (isBiz ? row.summary : row.assignment_description) || 'Odom AV will share more details with approved members.'}
   function deadlineOf(row) {return row.response_deadline ? `Respond by ${shortDate(row.response_deadline)}` : 'Response date to be announced'}
@@ -65,14 +65,37 @@
   function section(label, value) {return value ? `<section><h4>${escape(label)}</h4><p>${escape(value)}</p></section>` : ''}
   function renderCard(row) {
     const currentStatus = status(row);
-    return `<a class="opportunity-card" href="${urlFor(row)}" data-record="${escape(idOf(row))}"><div class="card-top"><span class="card-id">${escape(row.solicitation_number || 'OAV opportunity')}</span><span class="status ${currentStatus.toLowerCase()}">${escape(currentStatus)}</span></div><h3>${escape(titleOf(row))}</h3><p>${escape(summaryOf(row).slice(0,185))}${summaryOf(row).length > 185 ? '…' : ''}</p><div class="card-meta"><span>${escape(locationOf(row))}</span><span>${escape(deadlineOf(row))}</span></div></a>`;
+    return `<a class="opportunity-card" href="${urlFor(row)}" data-record="${escape(idOf(row))}"><div class="card-top"><span class="card-id">${escape(row.solicitation_number || 'OAV opportunity')}</span><span class="status ${currentStatus.toLowerCase()}">${escape(currentStatus)}</span></div><h3>${escape(titleOf(row))}</h3><p>${escape(summaryOf(row))}</p><div class="card-meta"><span><b>Location</b> ${escape(locationOf(row))}</span><span><b>Category</b> ${escape(categoryOf(row))}</span><span><b>Deadline</b> ${escape(row.response_deadline ? shortDate(row.response_deadline) : 'To be announced')}</span></div></a>`;
   }
   function renderList() {
     const search = $('search').value.trim().toLowerCase();
     const place = $('location-filter').value;
-    filtered = records.filter(row => (place === 'all' || locationOf(row) === place) && (!search || [titleOf(row),row.solicitation_number,locationOf(row),summaryOf(row),row.category].some(value => String(value || '').toLowerCase().includes(search))));
-    $('results-count').textContent = `${filtered.length} public ${filtered.length === 1 ? 'opportunity' : 'opportunities'}${search || place !== 'all' ? ' match your search' : ''}`;
-    $('results').innerHTML = filtered.length ? filtered.map(renderCard).join('') : '<div class="empty">No public opportunities match right now. Try a different search or check back as Odom AV publishes new work.</div>';
+    const category = $('category-filter').value;
+    const noticeStatus = $('status-filter').value;
+    const due = $('due-filter').value;
+    const now = Date.now();
+    const hasFilters = !!search || place !== 'all' || category !== 'all' || noticeStatus !== 'all' || due !== 'all';
+    filtered = records.filter(row => {
+      if (place !== 'all' && locationOf(row) !== place) return false;
+      if (category !== 'all' && categoryOf(row) !== category) return false;
+      if (noticeStatus !== 'all' && status(row).toLowerCase() !== noticeStatus) return false;
+      if (due === 'none' && row.response_deadline) return false;
+      if (due !== 'none' && due !== 'all') {
+        const deadline = new Date(row.response_deadline).getTime();
+        if (!Number.isFinite(deadline) || deadline < now || deadline > now + Number(due) * 86400000) return false;
+      }
+      return !search || [titleOf(row),row.solicitation_number,locationOf(row),summaryOf(row),categoryOf(row)].some(value => String(value || '').toLowerCase().includes(search));
+    });
+    const sort = $('sort-filter').value;
+    filtered.sort((a,b) => sort === 'title'
+      ? titleOf(a).localeCompare(titleOf(b))
+      : sort === 'deadline'
+        ? (new Date(a.response_deadline).getTime() || Infinity) - (new Date(b.response_deadline).getTime() || Infinity)
+        : new Date(b.posted_at || b.starts_at || 0) - new Date(a.posted_at || a.starts_at || 0));
+    $('results-count').textContent = `${filtered.length} ${filtered.length === 1 ? 'result' : 'results'}${hasFilters ? ' matching your filters' : ''}`;
+    $('results').innerHTML = filtered.length ? filtered.map(renderCard).join('') : records.length === 0
+      ? '<div class="empty"><strong>No public opportunities posted yet</strong><p>Odom AV has not published any notices on this board. Check back as new work is released.</p></div>'
+      : '<div class="empty"><strong>No matching opportunities</strong><p>Change a keyword or filter to see more results.</p></div>';
   }
   async function renderDetails() {
     const key = new URLSearchParams(location.search).get(isBiz ? 'sol' : 'role');
@@ -104,14 +127,29 @@
   $('results').addEventListener('click',event => {const card = event.target.closest('[data-record]');if (!card) return;event.preventDefault();updateUrl(records.find(row => idOf(row) === card.dataset.record));$('details').scrollIntoView({behavior:'smooth',block:'start'})});
   $('details').addEventListener('click',event => {if (event.target.closest('#details-close')) updateUrl(null)});
   window.addEventListener('popstate',renderDetails);
+  $('search-form').addEventListener('submit',event => {event.preventDefault();renderList()});
   $('search').addEventListener('input',renderList);
-  $('location-filter').addEventListener('change',renderList);
+  ['location-filter','category-filter','status-filter','due-filter','sort-filter'].forEach(id => $(id).addEventListener('change',renderList));
+  $('clear-filters').addEventListener('click',() => {
+    $('search').value = '';
+    ['location-filter','category-filter','status-filter','due-filter'].forEach(id => $(id).value = 'all');
+    $('sort-filter').value = 'newest';
+    renderList();
+  });
+  $('filters-toggle').addEventListener('click',() => {
+    const open = $('filters').classList.toggle('is-open');
+    $('filters-toggle').setAttribute('aria-expanded',String(open));
+  });
   (async () => {
     try {
       records = isBiz ? await read('notices',{select:'id,solicitation_number,title,category,location,summary,schedule_text,requirements,amendments,contact_name,contact_email,response_deadline,website_status,posted_at,updated_at',website_status:'in.(published,closed,awarded)',archived_at:'is.null',limit:'200'}) : await read('crew_opportunity_public',{select:'id,notice_id,role_name,title,solicitation_number,category,general_location,assignment_description,starts_at,ends_at,response_deadline,quantity,pay_rate_text,required_experience,required_certifications,required_equipment,dress_requirements,schedule_text,publication_status',limit:'200'});
       records.sort((a,b) => new Date(b.posted_at || b.starts_at || 0) - new Date(a.posted_at || a.starts_at || 0));
       const places = [...new Set(records.map(locationOf))].sort();
       $('location-filter').innerHTML = '<option value="all">All locations</option>' + places.map(place => `<option value="${escape(place)}">${escape(place)}</option>`).join('');
+      const categories = [...new Set(records.map(categoryOf))].sort();
+      $('category-filter').innerHTML = '<option value="all">All categories</option>' + categories.map(category => `<option value="${escape(category)}">${escape(category)}</option>`).join('');
+      const statuses = [...new Set(records.map(row => status(row).toLowerCase()))].sort();
+      $('status-filter').innerHTML = '<option value="all">All statuses</option>' + statuses.map(value => `<option value="${escape(value)}">${escape(value[0].toUpperCase() + value.slice(1))}</option>`).join('');
       renderList();await renderDetails();
     } catch (error) {
       console.error('Public opportunities could not load:',error);
