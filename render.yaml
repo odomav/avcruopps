@@ -2,7 +2,7 @@ services:
   - type: web
     name: avcruopps
     runtime: static
-    buildCommand: echo "AVCruOpps static files ready"
+    buildCommand: echo "Public opportunity site ready"
     staticPublishPath: ./public
     previews:
       generation: automatic
@@ -17,13 +17,25 @@ services:
         source: /sign-in
         destination: /index.html
       - type: rewrite
+        source: /my-bids
+        destination: /index.html
+      - type: rewrite
         source: /staff
+        destination: /index.html
+      - type: rewrite
+        source: /assignments
         destination: /index.html
       - type: rewrite
         source: /assignment
         destination: /index.html
       - type: rewrite
-        source: /assignments
+        source: /notices/:sol/bid
+        destination: /index.html
+      - type: rewrite
+        source: /notices/:sol
+        destination: /index.html
+      - type: rewrite
+        source: /oav/*
         destination: /index.html
     headers:
       - path: /*
@@ -38,4 +50,3 @@ services:
       - path: /*
         name: Content-Security-Policy
         value: "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://*.supabase.co; form-action 'self'; base-uri 'self'; frame-ancestors 'none'"
-
