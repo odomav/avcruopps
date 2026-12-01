@@ -1,26 +1,122 @@
-import {renderApplication} from "./application.js?v=20261111-2";
-const cfg=window.AVCRUOPPS;
-const main=document.getElementById("main"),account=document.getElementById("account"),crumb=document.getElementById("crumb");
-const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
-const eq=v=>`eq.${encodeURIComponent(v)}`;
-const date=v=>v?new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",dateStyle:"medium",timeStyle:"short"}).format(new Date(v)):"To be announced";
-const tokenKey=`sb-${new URL(cfg.supabaseUrl).hostname.split(".")[0]}-auth-token`;
-function captureAuthCallback(){const p=new URLSearchParams(location.hash.replace(/^#/,"")),access=p.get("access_token");if(!access)return false;localStorage.setItem(tokenKey,JSON.stringify({access_token:access,refresh_token:p.get("refresh_token"),expires_in:Number(p.get("expires_in"))||3600,token_type:p.get("token_type")||"bearer"}));const url=new URL(location.href);url.hash="";if(p.get("type")==="recovery")url.searchParams.set("step","reset");if(p.get("type")==="email_change")url.searchParams.set("step","finish-application");history.replaceState(null,"",url.pathname+url.search);return true}
-captureAuthCallback();
-function session(){try{const s=JSON.parse(localStorage.getItem(tokenKey));return s?.access_token?s:null}catch{return null}}
-async function req(path,opt={},auth=true){const s=session(),headers={apikey:cfg.publishableKey,...opt.headers};if(opt.body&&!headers["Content-Type"])headers["Content-Type"]="application/json";if(auth&&s?.access_token)headers.Authorization=`Bearer ${s.access_token}`;const res=await fetch(cfg.supabaseUrl+path,{...opt,headers});const data=res.status===204?null:await res.json().catch(()=>null);if(!res.ok){const detail=data?.message||data?.msg||data?.error_description||data?.error||data?.code;throw new Error(detail?`${detail}${data?.code&&detail!==data.code?` (${data.code})`:""}`:`Request failed (${res.status})`)}return data}
-const db=(table,q="",opt={})=>{const headers={...(opt.headers||{})};if(opt.method&&opt.method!=="GET"&&!headers.Prefer)headers.Prefer="return=representation";return req(`/rest/v1/${table}${q?`?${q}`:""}`,{...opt,headers})};
-async function user(){const s=session();if(!s)return null;try{return await req("/auth/v1/user")}catch{localStorage.removeItem(tokenKey);return null}}
-async function who(){const u=await user();if(!u)return{user:null,staff:false,profile:null};const email=(u.email||"").toLowerCase();const staff=await db("staff_emails",`select=email&email=${eq(email)}`);if(staff.length)return{user:u,staff:true,profile:null};const profiles=await db("freelancer_profile_self","select=*");return{user:u,staff:false,profile:profiles[0]||null}}
-function shell(title,body){document.title=`${title} | AVCruOpps.com — Odom Audio Visual, Inc.`;crumb.textContent=title;main.innerHTML=body;document.querySelectorAll(".mainnav a").forEach(a=>a.toggleAttribute("aria-current",a.pathname===location.pathname));}
-async function crewFiles(noticeId){if(!session())return[];const rows=await db("notice_files",`select=file_name,storage_path,visibility&notice_id=${eq(noticeId)}&order=created_at.asc`);return Promise.all(rows.map(async f=>{if(f.visibility==="public")return{name:f.file_name,href:`${cfg.supabaseUrl}/storage/v1/object/public/notice-public/${f.storage_path.split("/").map(encodeURIComponent).join("/")}`};const data=await req(`/storage/v1/object/sign/notice-private/${f.storage_path.split("/").map(encodeURIComponent).join("/")}`,{method:"POST",body:JSON.stringify({expiresIn:3600})}),u=data.signedURL||data.signedUrl,href=u?.startsWith("https://")?u:u?.startsWith("/storage/v1/")?cfg.supabaseUrl+u:`${cfg.supabaseUrl}/storage/v1${u?.startsWith("/")?u:`/${u}`}`;return{name:f.file_name,href}}))}
-const fileList=files=>files.length?`<h3>Crew documents</h3><ul>${files.map(f=>`<li><a href="${esc(f.href)}" target="_blank" rel="noopener">${esc(f.name)}</a></li>`).join("")}</ul>`:"";
-function home(){shell("Home",`<div class="cols"><div><h1 class="page-title">AV Freelance Crew Opportunities</h1><p>AVCruOpps is Odom Audio Visual's individual crew-assignment portal. It is separate from AVBizOpps, which is used for subcontractor bidding.</p><section class="box"><h2>Find Crew Opportunities</h2><div class="box-b"><p>Approved freelancers can review matching event production, equipment rental, AV support, installation, photography, and video assignments.</p><p><a class="button" href="/opportunities">Search Crew Opportunities</a></p></div></section><section class="box"><h2>How Assignments Work</h2><div class="box-b"><ol class="tight"><li>Create your Odom AV account, then submit the application on AVCruOpps.</li><li>Confirm your email before opening the crew application.</li><li>OAV reviews your experience, roles, and regions in AVBizOpps before granting roster access.</li><li>Indicate availability for matching projects.</li><li>OAV selects personnel based on qualifications, availability, experience, and project fit.</li></ol></div></section></div><aside><section class="box"><h2>Join the OAV Roster</h2><div class="box-b"><p>Create an Odom AV account, then submit your application and follow its status. OAV reviews each applicant before granting roster access.</p><p><a class="button" href="/apply">Open Application</a></p></div></section><section class="box"><h2>Commitment Status</h2><div class="box-b"><p><strong>Availability Submitted</strong><br>Interest only; not an assignment.</p><p><strong>Soft Hold</strong><br>Tentatively reserve the date while the project is pending.</p><p><strong>Lock It In</strong><br>Your assignment is confirmed.</p></div></section></aside></div>`)}
-async function opportunities(me){let rows=await db("crew_opportunity_public","select=*&order=starts_at.asc.nullslast");const q=(new URLSearchParams(location.search).get("q")||"").trim().toLowerCase();if(q)rows=rows.filter(r=>[r.role_name,r.title,r.solicitation_number,r.general_location,r.assignment_description].some(v=>String(v||"").toLowerCase().includes(q)));shell("Crew Opportunities",`<h1 class="page-title">Crew Opportunities</h1><p>Respond early to indicate your availability. Assignments are based on availability, qualifications, experience, project fit, and final OAV approval.</p>${!me.user?'<div class="msg info">You may review opportunity summaries now. Open your <a href="https://odomav-site-preview.onrender.com/account/">Odom AV account</a> to manage availability.</div>':me.profile?.approval_status!=="approved"?'<div class="msg warn">Your roster application must be approved before you can respond.</div>':""}<div class="results-bar"><strong>${rows.length} result${rows.length===1?"":"s"}</strong>${q?`<span>Search: ${esc(q)} &middot; <a href="/opportunities">Clear</a></span>`:""}</div><table class="data stack"><thead><tr><th>Solicitation</th><th>Role / Project</th><th>Location</th><th>Start</th><th>Needed</th></tr></thead><tbody>${rows.length?rows.map(r=>`<tr><td class="num" data-label="Solicitation"><a href="/assignment?id=${encodeURIComponent(r.id)}">${esc(r.solicitation_number)}</a></td><td data-label="Role / Project"><strong><a href="/assignment?id=${encodeURIComponent(r.id)}">${esc(r.role_name)}</a></strong><br><span class="small">${esc(r.title)}</span></td><td data-label="Location">${esc(r.general_location||"To be announced")}</td><td data-label="Start" class="nowrap">${date(r.starts_at)}</td><td data-label="Needed">${r.quantity}</td></tr>`).join(""):'<tr class="empty"><td colspan="5">No crew opportunities currently match this search.</td></tr>'}</tbody></table>`)}
-async function assignment(me){const id=new URLSearchParams(location.search).get("id");const rows=await db("crew_opportunity_public",`select=*&id=${eq(id)}`),r=rows[0];if(!r)return shell("Not Found",'<div class="notice error">That crew opportunity is not available.</div>');let existing=null;if(me.profile?.approval_status==="approved")existing=(await db("crew_interest",`select=*&crew_requirement_id=${eq(id)}&freelancer_id=${eq(me.user.id)}`))[0];const files=me.profile?.approval_status==="approved"?await crewFiles(r.notice_id):[];shell(r.role_name,`<h1>${esc(r.role_name)}</h1><div class="card"><p><strong>${esc(r.title)}</strong> · ${esc(r.solicitation_number)}</p><div class="meta"><span>${esc(r.general_location||"Location pending")}</span><span>${date(r.starts_at)}</span><span>${r.quantity} needed</span></div><h2>Assignment</h2><p>${esc(r.assignment_description||"Details will be provided by OAV.")}</p>${r.pay_rate_text?`<p><strong>Rate:</strong> ${esc(r.pay_rate_text)}</p>`:""}${r.required_experience?`<p><strong>Experience:</strong> ${esc(r.required_experience)}</p>`:""}${r.required_certifications?`<p><strong>Certifications:</strong> ${esc(r.required_certifications)}</p>`:""}${r.required_equipment?`<p><strong>Equipment:</strong> ${esc(r.required_equipment)}</p>`:""}${r.dress_requirements?`<p><strong>Dress:</strong> ${esc(r.dress_requirements)}</p>`:""}<p><strong>Response deadline:</strong> ${date(r.response_deadline)}</p>${fileList(files)}</div><div id="response" class="notice">${!me.user?'Open your Odom AV account to respond.':me.profile?.approval_status!=="approved"?'Roster approval is required before responding.':existing?`Current response: <strong>${esc(existing.response_status)}</strong>.`:`<label for="interest-notes"><strong>Optional note</strong></label><textarea id="interest-notes"></textarea><button id="available">Submit Availability</button>`}</div>`);document.getElementById("available")?.addEventListener("click",async()=>{try{await db("crew_interest","on_conflict=crew_requirement_id,freelancer_id",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=representation"},body:JSON.stringify({crew_requirement_id:id,freelancer_id:me.user.id,response_status:"available",notes:document.getElementById("interest-notes").value.trim()})});document.getElementById("response").className="notice ok";document.getElementById("response").innerHTML="Availability submitted. This is not yet a confirmed assignment."}catch(e){document.getElementById("response").className="notice error";document.getElementById("response").textContent=e.message}})}
-async function assignments(me){if(!me.user)return location.href="https://odomav-site-preview.onrender.com/account/";const rows=await db("crew_assignment_details","select=*&order=starts_at.asc.nullslast"),filePairs=await Promise.all([...new Set(rows.map(r=>r.notice_id))].map(async id=>[id,await crewFiles(id)])),filesByNotice=new Map(filePairs);shell("My Assignments",`<h1>My Assignments</h1><p>Review Soft Holds and confirmed Lock It In assignments here.</p>${rows.length?rows.map(r=>`<section class="card"><h2>${esc(r.role_name)}</h2><p><strong>${esc(r.title)}</strong> · ${esc(r.solicitation_number)}</p><div class="meta"><span>${esc(r.assignment_status)}</span><span>${date(r.starts_at)}</span><span>${esc(r.general_location||"Location pending")}</span></div>${r.exact_location?`<p><strong>Exact location:</strong> ${esc(r.exact_location)}</p>`:""}${r.agreed_rate||r.pay_rate_text?`<p><strong>Rate:</strong> ${esc(r.agreed_rate||r.pay_rate_text)}</p>`:""}${r.freelancer_instructions?`<p><strong>Instructions:</strong> ${esc(r.freelancer_instructions)}</p>`:""}${fileList(filesByNotice.get(r.notice_id)||[])}<p><strong>Your response:</strong> ${esc(r.freelancer_response)}</p>${r.assignment_status==="released"?'<div class="notice">This assignment has been released.</div>':`<div class="actions"><button data-response="accepted" data-id="${r.assignment_id}">Accept ${r.assignment_status==="soft_hold"?"Soft Hold":"Assignment"}</button><button data-response="declined" data-id="${r.assignment_id}">Decline</button></div>`}</section>`).join(""):'<div class="notice">You do not have any assignments yet.</div>'}`);document.querySelectorAll("button[data-response]").forEach(b=>b.addEventListener("click",async()=>{await db("crew_assignments",`id=${eq(b.dataset.id)}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({freelancer_response:b.dataset.response})});b.closest(".card").insertAdjacentHTML("beforeend",`<div class="notice ok">Response saved: ${esc(b.dataset.response)}.</div>`)}))}
-async function apply(me){return renderApplication({me,shell,cfg,db,esc,req,tokenKey})}
-function help(){shell("Help",`<h1 class="page-title">AVCruOpps Help</h1><section class="section"><h2>How do I join the roster?</h2><div class="body"><ol><li>Select <strong>Apply to Join</strong> and submit the application on AVCruOpps.</li><li>Confirm your Odom AV email before completing the application.</li><li>OAV reviews your application, experience, roles, and regions.</li><li>After approval is recorded, matching crew opportunities become available.</li></ol></div></section><section class="section"><h2>Does responding guarantee the job?</h2><div class="body"><p>No. An availability response is not an assignment. OAV selects personnel based on availability, qualifications, experience, project fit, and final approval.</p></div></section><section class="section"><h2>What is the difference between Soft Hold and Lock It In?</h2><div class="body"><p><strong>Soft Hold:</strong> tentatively reserve the date while the project is pending. It is not guaranteed work and may be released.</p><p><strong>Lock It In:</strong> OAV has confirmed the assignment and asked you to reserve the dates as a committed engagement.</p></div></section><section class="section"><h2>Is this the subcontractor bidding site?</h2><div class="body"><p>No. <a href="https://avbizopps.com">AVBizOpps.com</a> is the separate platform for company-level subcontractor solicitations and bids. AVCruOpps is for individual freelance crew assignments.</p></div></section>`)}
-async function boot(){try{if(location.pathname==="/sign-in"){location.replace(new URLSearchParams(location.search).get("step")==="finish-application"?"/apply?step=finish":"https://odomav-site-preview.onrender.com/account/");return}const me=await who();account.innerHTML=me.user?`<strong>${esc(me.user.email||"Application in progress")}</strong> &middot; <a href="#" id="signout">Sign out</a>`:'<a href="https://odomav-site-preview.onrender.com/account/">Odom AV account</a>';document.getElementById("signout")?.addEventListener("click",async e=>{e.preventDefault();try{await req("/auth/v1/logout",{method:"POST"})}catch{}localStorage.removeItem(tokenKey);location.href="/"});const path=location.pathname;if(me.staff&&path!=="/sign-in"){shell("OAV Staff Account",`<h1 class="page-title">OAV Staff Account</h1><div class="msg info">Manage crew and applications in the <a href="https://odomav-site-preview.onrender.com/operations/">Odom AV Operations Hub</a>.</div>`);return}if(path==="/opportunities")return opportunities(me);if(path==="/assignment")return assignment(me);if(path==="/assignments")return assignments(me);if(path==="/apply")return apply(me);if(path==="/help")return help();if(path==="/staff"){location.replace("https://avbizopps.com/oav/crew.html");return;}home()}catch(e){shell("Error",`<div class="msg err"><strong>The page could not load.</strong><br>${esc(e.message)}</div>`)}}
-boot();
+(() => {
+  'use strict';
+  const cfg = window.OPPORTUNITY_SITE;
+  if (!cfg || !['subcontractor', 'freelancer'].includes(cfg.kind)) return;
+  const $ = id => document.getElementById(id);
+  const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+  const date = value => value ? new Intl.DateTimeFormat('en-US', {timeZone:'America/New_York',month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'}).format(new Date(value)) : 'To be announced';
+  const shortDate = value => value ? new Intl.DateTimeFormat('en-US', {timeZone:'America/New_York',month:'short',day:'numeric',year:'numeric'}).format(new Date(value)) : 'To be announced';
+  const safeUrl = value => { try {const url = new URL(value); return url.protocol === 'https:' ? url.href : '#'} catch {return '#'} };
+  const portal = 'https://odomav-admin.onrender.com/';
+  const join = `${portal}?join=${encodeURIComponent(cfg.kind)}`;
+  const signIn = `${portal}?workspace=${encodeURIComponent(cfg.kind)}`;
+  const isBiz = cfg.kind === 'subcontractor';
+  // Keep older public links useful while all account actions live in the OAV portal.
+  const oldPath = location.pathname.replace(/\/+$/, '') || '/';
+  if (['/apply', '/apply.html'].includes(oldPath)) { location.replace(join); return; }
+  if (['/sign-in', '/sign-in.html', '/my-bids', '/my-bids.html', '/staff', '/assignments', '/assignment'].includes(oldPath) || oldPath.startsWith('/oav/')) { location.replace(signIn); return; }
+  if (oldPath === '/opportunities' || oldPath === '/opportunities.html') history.replaceState(null, '', '/#opportunities');
+  const oldNotice = oldPath.match(/^\/notices\/([^/]+)(?:\/bid)?$/);
+  if (isBiz && oldNotice) history.replaceState(null, '', `/?sol=${encodeURIComponent(decodeURIComponent(oldNotice[1]))}#opportunities`);
+  let records = [];
+  let filtered = [];
 
+  $('site-name').textContent = cfg.siteName;
+  document.querySelector('.header-signin').href = signIn;
+  $('hero-lead').textContent = cfg.heroLead;
+  $('hero-join').textContent = cfg.joinLabel;
+  $('hero-join').href = join;
+  $('hero-note').innerHTML = `Already ${isBiz ? 'a subcontractor' : 'a crew member or freelancer'}? <a href="${signIn}">Sign in to your ${isBiz ? 'subcontractor' : 'freelancer'} workspace</a>.`;
+  $('quick-explore').textContent = cfg.exploreCopy;
+  $('quick-join').textContent = cfg.joinCopy;
+  $('quick-connect').textContent = cfg.connectCopy;
+  $('opportunities-intro').textContent = cfg.listIntro;
+  $('process-intro').textContent = cfg.processIntro;
+  $('process-join').textContent = cfg.joinLabel;
+  $('process-join').href = join;
+  $('cta-copy').textContent = cfg.ctaCopy;
+  $('cta-join').textContent = cfg.joinLabel;
+  $('cta-join').href = join;
+  $('cta-signin').textContent = isBiz ? 'Already a subcontractor? Sign in' : 'Already crew? Sign in';
+  $('cta-signin').href = signIn;
+  document.querySelector('.footer-links a:last-child').href = signIn;
+  $('footer-copy').textContent = cfg.footerCopy;
+  $('steps').innerHTML = cfg.steps.map((step, index) => `<li><b>${index + 1}</b><div><h3>${escape(step.title)}</h3><p>${escape(step.copy)}</p></div></li>`).join('');
+  document.title = `${cfg.siteName} | Odom Audio Visual`;
+
+  async function read(table, params) {
+    const url = new URL(`${cfg.supabaseUrl}/rest/v1/${table}`);
+    Object.entries(params).forEach(([key, value]) => url.searchParams.set(key, value));
+    const response = await fetch(url, {cache:'no-store',headers:{apikey:cfg.publishableKey,Authorization:`Bearer ${cfg.publishableKey}`}});
+    if (!response.ok) throw new Error(`Data request failed (${response.status})`);
+    return response.json();
+  }
+  function status(row) {
+    if (!isBiz) return 'Open';
+    return ({published:'Open',closed:'Closed',awarded:'Awarded'})[row.website_status] || 'Open';
+  }
+  function locationOf(row) {return (isBiz ? row.location : row.general_location) || 'Location to be announced'}
+  function titleOf(row) {return isBiz ? row.title : `${row.role_name || 'Crew role'} · ${row.title || 'Odom AV project'}`}
+  function summaryOf(row) {return (isBiz ? row.summary : row.assignment_description) || 'Odom AV will share more details with approved members.'}
+  function deadlineOf(row) {return row.response_deadline ? `Respond by ${shortDate(row.response_deadline)}` : 'Response date to be announced'}
+  function idOf(row) {return isBiz ? row.solicitation_number : row.id}
+  function urlFor(row) {return `?${isBiz ? 'sol' : 'role'}=${encodeURIComponent(idOf(row))}#opportunities`}
+  function meta(label, value) {return `<div class="detail-fact"><small>${escape(label)}</small><strong>${escape(value || 'To be announced')}</strong></div>`}
+  function section(label, value) {return value ? `<section><h4>${escape(label)}</h4><p>${escape(value)}</p></section>` : ''}
+  function renderCard(row) {
+    const currentStatus = status(row);
+    return `<a class="opportunity-card" href="${urlFor(row)}" data-record="${escape(idOf(row))}"><div class="card-top"><span class="card-id">${escape(row.solicitation_number || 'OAV opportunity')}</span><span class="status ${currentStatus.toLowerCase()}">${escape(currentStatus)}</span></div><h3>${escape(titleOf(row))}</h3><p>${escape(summaryOf(row).slice(0,185))}${summaryOf(row).length > 185 ? '…' : ''}</p><div class="card-meta"><span>${escape(locationOf(row))}</span><span>${escape(deadlineOf(row))}</span></div></a>`;
+  }
+  function renderList() {
+    const search = $('search').value.trim().toLowerCase();
+    const place = $('location-filter').value;
+    filtered = records.filter(row => (place === 'all' || locationOf(row) === place) && (!search || [titleOf(row),row.solicitation_number,locationOf(row),summaryOf(row),row.category].some(value => String(value || '').toLowerCase().includes(search))));
+    $('results-count').textContent = `${filtered.length} public ${filtered.length === 1 ? 'opportunity' : 'opportunities'}${search || place !== 'all' ? ' match your search' : ''}`;
+    $('results').innerHTML = filtered.length ? filtered.map(renderCard).join('') : '<div class="empty">No public opportunities match right now. Try a different search or check back as Odom AV publishes new work.</div>';
+  }
+  async function renderDetails() {
+    const key = new URLSearchParams(location.search).get(isBiz ? 'sol' : 'role');
+    const box = $('details');
+    if (!key) {box.hidden = true;box.innerHTML = '';return}
+    const row = records.find(item => idOf(item) === key);
+    if (!row) {box.hidden = false;box.innerHTML = '<p>This public opportunity is no longer available.</p><button class="details-close" type="button" id="details-close">Close details</button>';return}
+    const currentStatus = status(row);
+    let sections = '';
+    if (isBiz) {
+      sections = section('Public overview',row.summary) + section('Schedule',row.schedule_text) + section('Requirements',row.requirements) + section('Amendments',row.amendments);
+      if (row.contact_name || row.contact_email) {
+        const email = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(row.contact_email || '') ? `<a href="mailto:${encodeURIComponent(row.contact_email)}">${escape(row.contact_email)}</a>` : '';
+        sections += `<section><h4>Public contact</h4><p>${escape(row.contact_name || '')}${email ? `<br>${email}` : ''}</p></section>`;
+      }
+    } else {
+      sections = section('Assignment overview',row.assignment_description) + section('Project schedule',row.schedule_text) + section('Experience',row.required_experience) + section('Certifications',row.required_certifications) + section('Equipment',row.required_equipment) + section('Dress requirements',row.dress_requirements);
+    }
+    box.hidden = false;
+    box.innerHTML = `<div class="details-head"><div><span class="card-id">${escape(row.solicitation_number || 'OAV opportunity')}</span><h3>${escape(titleOf(row))}</h3><span class="status ${currentStatus.toLowerCase()}">${escape(currentStatus)}</span></div><button class="details-close" type="button" id="details-close" aria-label="Close opportunity details">Close</button></div><div class="details-grid">${meta('Location',locationOf(row))}${meta('Response deadline',date(row.response_deadline))}${meta(isBiz ? 'Category' : 'Crew needed',isBiz ? row.category : String(row.quantity ?? 'To be announced'))}${meta(isBiz ? 'Posted' : 'Starts',isBiz ? shortDate(row.posted_at) : date(row.starts_at))}${meta(isBiz ? 'Status' : 'Ends',isBiz ? currentStatus : date(row.ends_at))}${meta(isBiz ? 'Updated' : 'Rate',isBiz ? shortDate(row.updated_at) : row.pay_rate_text)}</div><div class="detail-sections">${sections || '<section><h4>Public details</h4><p>Odom AV will share more information soon.</p></section>'}<section id="public-files"><h4>Public files</h4><p>Checking for public files…</p></section></div><div class="detail-actions"><a class="button primary" href="${signIn}">Sign in to your ${isBiz ? 'subcontractor' : 'freelancer'} workspace</a><a class="button secondary" href="${join}">${escape(cfg.joinLabel)}</a></div>`;
+    const files = $('public-files');
+    if (!isBiz) {files.remove();return}
+    try {
+      const rows = await read('notice_files',{select:'file_name,storage_path',notice_id:`eq.${row.id}`,visibility:'eq.public',limit:'50'});
+      if (!box.hidden && files.isConnected) files.innerHTML = `<h4>Public files</h4>${rows.length ? `<ul>${rows.map(file => {const path = String(file.storage_path || '').split('/').map(encodeURIComponent).join('/');const href = safeUrl(`${cfg.supabaseUrl}/storage/v1/object/public/notice-public/${path}`);return `<li><a href="${escape(href)}" target="_blank" rel="noopener">${escape(file.file_name)}</a></li>`}).join('')}</ul>` : '<p>No public files are attached.</p>'}`;
+    } catch {if(files.isConnected) files.innerHTML = '<h4>Public files</h4><p>Public files are temporarily unavailable.</p>'}
+  }
+  function updateUrl(row) {history.pushState(null,'',row ? urlFor(row) : location.pathname + '#opportunities');renderDetails()}
+  $('results').addEventListener('click',event => {const card = event.target.closest('[data-record]');if (!card) return;event.preventDefault();updateUrl(records.find(row => idOf(row) === card.dataset.record));$('details').scrollIntoView({behavior:'smooth',block:'start'})});
+  $('details').addEventListener('click',event => {if (event.target.closest('#details-close')) updateUrl(null)});
+  window.addEventListener('popstate',renderDetails);
+  $('search').addEventListener('input',renderList);
+  $('location-filter').addEventListener('change',renderList);
+  (async () => {
+    try {
+      records = isBiz ? await read('notices',{select:'id,solicitation_number,title,category,location,summary,schedule_text,requirements,amendments,contact_name,contact_email,response_deadline,website_status,posted_at,updated_at',website_status:'in.(published,closed,awarded)',archived_at:'is.null',limit:'200'}) : await read('crew_opportunity_public',{select:'id,notice_id,role_name,title,solicitation_number,category,general_location,assignment_description,starts_at,ends_at,response_deadline,quantity,pay_rate_text,required_experience,required_certifications,required_equipment,dress_requirements,schedule_text,publication_status',limit:'200'});
+      records.sort((a,b) => new Date(b.posted_at || b.starts_at || 0) - new Date(a.posted_at || a.starts_at || 0));
+      const places = [...new Set(records.map(locationOf))].sort();
+      $('location-filter').innerHTML = '<option value="all">All locations</option>' + places.map(place => `<option value="${escape(place)}">${escape(place)}</option>`).join('');
+      renderList();await renderDetails();
+    } catch (error) {
+      console.error('Public opportunities could not load:',error);
+      $('results-count').textContent = 'Live opportunities are temporarily unavailable.';
+      $('results').innerHTML = '<div class="empty">We could not load the live listings right now. Please refresh the page or contact Odom AV.</div>';
+    }
+  })();
+})();
