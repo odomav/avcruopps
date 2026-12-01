@@ -34,3 +34,9 @@
   .section-heading{margin-bottom:18px}
   .section-heading h2{font-size:33px}
 }
+
+/* Use the supplied Odom AV wordmark in both site chrome locations. */
+.brand{flex:0 0 auto;line-height:0}
+.brand img{display:block;width:156px;height:auto;max-width:none}
+@media(max-width:650px){.header .brand img{width:112px}.footer .brand img{width:150px}}
+@media(max-width:360px){.header .brand img{width:100px}}
