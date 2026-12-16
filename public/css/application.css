@@ -24,3 +24,27 @@
 .application-card > .application-honeypot + .application-section{border-top:0;padding-top:0;margin-top:0}
 @media(max-width:650px){.header-inner{gap:8px}.header .brand img{width:104px}.header .site-name{flex:none;max-width:none;overflow:visible;text-overflow:clip;padding-left:8px;font-size:11px}.header .header-signin{padding:6px;font-size:10px;line-height:1.2;white-space:normal;text-align:center}}
 @media(max-width:350px){.header .site-name{display:none}}
+
+/* Crew skills and document controls share the light Odom AV intake theme. */
+.application-card select{appearance:none;-webkit-appearance:none;padding-right:52px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none'%3E%3Cpath d='m5 7.5 5 5 5-5' stroke='%2324444f' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-size:18px;background-position:right 18px center}
+.application-skill-builder{display:grid;gap:9px;min-width:0}
+.application-skill-builder>label{color:#24444f;font-size:.88rem;font-weight:700}
+.application-skill-controls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:stretch}
+.application-skill-controls select{min-width:0}
+.application-add-skill{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:52px;padding:12px 18px;border:1px solid #0d96a4;border-radius:12px;background:#e9f9fa;color:#086d7a;font:inherit;font-size:.88rem;font-weight:800;cursor:pointer;white-space:nowrap}
+.application-add-skill:hover{background:#d9f3f5}.application-add-skill span{font-size:1.3rem;line-height:1}
+.application-skill-builder>p{margin:0;color:#617982;font-size:.85rem;line-height:1.5}
+.application-skills{display:flex;flex-wrap:wrap;gap:8px;min-height:40px;padding:2px 0}
+.application-skills__empty{align-self:center;color:#8298a1;font-size:.88rem}
+.application-skill{display:inline-flex;align-items:center;gap:8px;max-width:100%;padding:5px 6px 5px 13px;border:1px solid #a9dce2;border-radius:999px;background:#eaf8fa;color:#17505a;font-size:.82rem;font-weight:700}
+.application-skill>span{overflow-wrap:anywhere}.application-skill button{display:grid;place-items:center;flex:none;width:25px;height:25px;border:0;border-radius:50%;background:#ccecef;color:#17505a;font:inherit;font-size:1.15rem;line-height:1;cursor:pointer}
+.application-skill button:hover{background:#b5e3e8}
+.application-file{position:relative;align-content:start;cursor:pointer}
+.application-file>span:first-child{display:grid;gap:5px}
+.application-file__control{display:flex;align-items:center;gap:12px;min-width:0;min-height:58px;padding:9px 12px;border:1px solid #bfd5dc;border-radius:12px;background:#fff}
+.application-file__button{display:inline-flex;align-items:center;justify-content:center;flex:none;min-height:38px;padding:8px 13px;border-radius:8px;background:#e8f8fa;color:#087b89;font-size:.8rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em}
+.application-file__name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#617982;font-size:.83rem;font-weight:500}
+.application-file.has-file .application-file__control{border-color:#0d96a4;background:#f7fdfd}.application-file.has-file .application-file__name{color:#24444f;font-weight:700}
+.application-file input[type=file]{position:absolute;width:1px;height:1px;padding:0;margin:0;opacity:0;overflow:hidden}
+.application-file:focus-within .application-file__control{border-color:#008e9e;box-shadow:0 0 0 3px rgba(0,185,200,.17)}
+@media(max-width:600px){.application-skill-controls{grid-template-columns:1fr}.application-add-skill{width:100%}.application-file__control{align-items:flex-start;flex-direction:column;gap:8px}}
