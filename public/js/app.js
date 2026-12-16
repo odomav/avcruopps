@@ -8,12 +8,12 @@
   const shortDate = value => value ? new Intl.DateTimeFormat('en-US', {timeZone:'America/New_York',month:'short',day:'numeric',year:'numeric'}).format(new Date(value)) : 'To be announced';
   const safeUrl = value => { try {const url = new URL(value); return url.protocol === 'https:' ? url.href : '#'} catch {return '#'} };
   const portal = 'https://ops.odomav.com/';
-  const join = `${portal}?join=${encodeURIComponent(cfg.kind)}`;
+  const join = '/apply.html';
   const signIn = `${portal}?workspace=${encodeURIComponent(cfg.kind)}`;
   const isBiz = cfg.kind === 'subcontractor';
   // Keep older public links useful while all account actions live in the OAV portal.
   const oldPath = location.pathname.replace(/\/+$/, '') || '/';
-  if (['/apply', '/apply.html'].includes(oldPath)) { location.replace(join); return; }
+  if (oldPath === '/apply') { location.replace('/apply.html' + location.search); return; }
   if (['/sign-in', '/sign-in.html', '/my-bids', '/my-bids.html', '/bid.html', '/auth/handoff.html', '/staff', '/assignments', '/assignment'].includes(oldPath) || oldPath.startsWith('/oav/')) { location.replace(signIn); return; }
   if (oldPath === '/opportunities' || oldPath === '/opportunities.html') history.replaceState(null, '', '/#opportunities');
   const oldNotice = oldPath.match(/^\/notices\/([^/]+)(?:\/bid)?$/);
@@ -26,7 +26,7 @@
   $('hero-lead').textContent = cfg.heroLead;
   $('hero-join').textContent = cfg.joinLabel;
   $('hero-join').href = join;
-  $('hero-note').innerHTML = `Already ${isBiz ? 'a subcontractor' : 'a crew member or freelancer'}? <a href="${signIn}">Sign in to your ${isBiz ? 'subcontractor' : 'freelancer'} workspace</a>. New here? <a href="${join}">Create an account</a>.`;
+  $('hero-note').innerHTML = `Already approved? <a href="${signIn}">Sign in to your ${isBiz ? 'subcontractor' : 'freelancer'} workspace</a>. New here? <a href="${join}">Apply without an account</a>.`;
   $('breadcrumb-kind').textContent = isBiz ? 'Subcontractor opportunities' : 'Freelancer opportunities';
   $('quick-explore').textContent = cfg.exploreCopy;
   $('quick-join').textContent = cfg.joinCopy;
@@ -115,7 +115,7 @@
       sections = section('Assignment overview',row.assignment_description) + section('Project schedule',row.schedule_text) + section('Experience',row.required_experience) + section('Certifications',row.required_certifications) + section('Equipment',row.required_equipment) + section('Dress requirements',row.dress_requirements);
     }
     box.hidden = false;
-    box.innerHTML = `<div class="details-head"><div><span class="card-id">${escape(row.solicitation_number || 'OAV opportunity')}</span><h3>${escape(titleOf(row))}</h3><span class="status ${currentStatus.toLowerCase()}">${escape(currentStatus)}</span></div><button class="details-close" type="button" id="details-close" aria-label="Close opportunity details">Close</button></div><div class="details-grid">${meta('Location',locationOf(row))}${meta('Response deadline',date(row.response_deadline))}${meta(isBiz ? 'Category' : 'Crew needed',isBiz ? row.category : String(row.quantity ?? 'To be announced'))}${meta(isBiz ? 'Posted' : 'Starts',isBiz ? shortDate(row.posted_at) : date(row.starts_at))}${meta(isBiz ? 'Status' : 'Ends',isBiz ? currentStatus : date(row.ends_at))}${meta(isBiz ? 'Updated' : 'Rate',isBiz ? shortDate(row.updated_at) : row.pay_rate_text)}</div><div class="detail-sections">${sections || '<section><h4>Public details</h4><p>Odom AV will share more information soon.</p></section>'}<section id="public-files"><h4>Public files</h4><p>Checking for public files…</p></section></div><div class="detail-actions"><a class="button primary" href="${signIn}">Sign in to your ${isBiz ? 'subcontractor' : 'freelancer'} workspace</a><a class="button secondary" href="${join}">${escape(cfg.joinLabel)}</a></div>`;
+    box.innerHTML = `<div class="details-head"><div><span class="card-id">${escape(row.solicitation_number || 'OAV opportunity')}</span><h3>${escape(titleOf(row))}</h3><span class="status ${currentStatus.toLowerCase()}">${escape(currentStatus)}</span></div><button class="details-close" type="button" id="details-close" aria-label="Close opportunity details">Close</button></div><div class="details-grid">${meta('Location',locationOf(row))}${meta('Response deadline',date(row.response_deadline))}${meta(isBiz ? 'Category' : 'Crew needed',isBiz ? row.category : String(row.quantity ?? 'To be announced'))}${meta(isBiz ? 'Posted' : 'Starts',isBiz ? shortDate(row.posted_at) : date(row.starts_at))}${meta(isBiz ? 'Status' : 'Ends',isBiz ? currentStatus : date(row.ends_at))}${meta(isBiz ? 'Updated' : 'Rate',isBiz ? shortDate(row.updated_at) : row.pay_rate_text)}</div><div class="detail-sections">${sections || '<section><h4>Public details</h4><p>Odom AV will share more information soon.</p></section>'}<section id="public-files"><h4>Public files</h4><p>Checking for public files…</p></section></div><div class="detail-actions"><a class="button primary" href="${join}?opportunity=${encodeURIComponent(row.id)}">Apply for this ${isBiz ? 'opportunity' : 'role'}</a><a class="button secondary" href="${signIn}">Approved? Sign in</a></div>`;
     const files = $('public-files');
     if (!isBiz) {files.remove();return}
     try {

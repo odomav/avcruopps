@@ -12,7 +12,7 @@ services:
         destination: /index.html
       - type: rewrite
         source: /apply
-        destination: /index.html
+        destination: /apply.html
       - type: rewrite
         source: /sign-in
         destination: /index.html
@@ -36,9 +36,6 @@ services:
         destination: /index.html
       - type: rewrite
         source: /oav/*
-        destination: /index.html
-      - type: rewrite
-        source: /apply.html
         destination: /index.html
       - type: rewrite
         source: /sign-in.html

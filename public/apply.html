@@ -1,1 +1,36 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="refresh" content="0; url=https://ops.odomav.com/?join=freelancer"><title>Moved | Odom AV</title></head><body><p>This page has moved. <a href="https://ops.odomav.com/?join=freelancer">Create an account</a></p></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Freelancer application | AVCruOpps</title>
+  <meta name="description" content="Apply for freelance crew work with Odom Audio Visual without creating an account.">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/site.css?v=20261216"><link rel="stylesheet" href="/css/application.css?v=20261216">
+  <script src="/config.js?v=20261216" defer></script><script src="/js/application.js?v=20261216" defer></script>
+</head>
+<body data-application-kind="freelancer">
+  <a class="skip" href="#main">Skip to application</a>
+  <div class="identity-bar"><div class="shell"><span class="identity-mark"></span> An Odom Audio Visual company opportunity board</div></div>
+  <header class="header"><div class="shell header-inner"><a class="brand" href="https://odomav.com/" aria-label="Odom AV home"><img src="/assets/odomav-wordmark.svg" alt="Odom AV" width="3000" height="500"></a><a class="site-name" href="/">AVCruOpps</a><nav aria-label="Main navigation"><a href="/#opportunities">Find crew work</a><a href="/#how-it-works">How it works</a></nav><a class="header-signin" href="https://ops.odomav.com/?workspace=freelancer">Approved crew sign in</a></div></header>
+  <main id="main" class="application-shell shell">
+    <div class="application-intro"><p class="eyebrow">Odom AV / Crew network</p><h1>Freelancer application<span>.</span></h1><p>Tell us what you do and where you work. Odom AV reviews every submission. No account is needed to apply; approved crew receive portal access afterward.</p><div class="application-steps"><span>01 Submit</span><span>02 Review</span><span>03 Approval &amp; access</span></div></div>
+    <div class="application-layout">
+      <form id="network-application" class="application-card" enctype="multipart/form-data">
+        <input type="hidden" name="kind" value="freelancer"><input type="hidden" name="opportunity_id" id="opportunity-id">
+        <div class="application-honeypot" aria-hidden="true"><label>Company website confirmation<input name="company_website_confirmation" tabindex="-1" autocomplete="off"></label></div>
+        <div class="application-section"><span class="application-number">01</span><div><h2>The work</h2><p>Choose the role that fits your experience.</p></div></div>
+        <div id="selected-opportunity" class="selected-opportunity" hidden></div>
+        <div class="application-grid"><label>Primary role <select name="role_code" id="role-code" required><option value="">Select a role</option><option value="fpm1">Field Production Manager I</option><option value="fpm2">Field Production Manager II</option><option value="field_events_rentals">Field Technician — Events &amp; Rentals</option><option value="field_support_install">Field Technician — Support &amp; Installation</option><option value="photographer">Photographer</option><option value="videographer">Videographer</option></select></label><label>Work region <select name="region_code" required><option value="">Select a region</option><option value="NE">Northeast</option><option value="SC">South Central</option><option value="SE">Southeast</option><option value="NC">North Central</option><option value="WE">West</option></select></label></div>
+        <div class="application-section"><span class="application-number">02</span><div><h2>Your information</h2><p>We use this to contact you about review and possible interviews.</p></div></div>
+        <div class="application-grid"><label>Full name <input name="full_name" autocomplete="name" maxlength="160" required></label><label>Email <input name="email" type="email" autocomplete="email" maxlength="254" required></label><label>Phone <input name="phone" type="tel" autocomplete="tel" maxlength="40" required></label><label>City <input name="home_city" autocomplete="address-level2" maxlength="100"></label><label>State <select name="home_state" id="home-state" autocomplete="address-level1" required><option value="">Select state</option></select></label><label>Portfolio or website <input name="website" type="url" placeholder="https://" maxlength="500"></label></div>
+        <label>Experience and specialties <textarea name="experience" rows="5" maxlength="5000" required placeholder="Projects, technical systems, certifications, and the work you want to do"></textarea></label>
+        <div class="application-section"><span class="application-number">03</span><div><h2>Documents</h2><p>PDFs stay private and are visible only to Odom AV reviewers.</p></div></div>
+        <div class="application-grid"><label>Resume PDF <small>Required · 10 MB maximum</small><input name="resume_pdf" type="file" accept="application/pdf,.pdf" required></label><label>References PDF <small>Optional · 10 MB maximum</small><input name="references_pdf" type="file" accept="application/pdf,.pdf"></label></div>
+        <p id="application-message" class="application-message" role="status" aria-live="polite"></p><button type="submit" class="application-submit">Submit freelancer application <span aria-hidden="true">↗</span></button>
+      </form>
+      <aside class="application-aside"><h2>What happens next</h2><ol><li><strong>Submitted</strong><span>We receive your application and PDF.</span></li><li><strong>Reviewing</strong><span>Our team checks the role, experience, and availability. We may call or email to arrange an interview.</span></li><li><strong>Approved</strong><span>We invite you into the Odom AV portal. Approval does not guarantee an assignment.</span></li></ol><p>Already approved? <a href="https://ops.odomav.com/?workspace=freelancer">Sign in to your crew workspace.</a></p></aside>
+    </div>
+  </main>
+  <footer class="footer"><div class="shell footer-inner"><div><a class="brand" href="https://odomav.com/"><img src="/assets/odomav-wordmark.svg" alt="Odom AV" width="3000" height="500"></a><p>Freelance crew opportunities from Odom Audio Visual, Inc.</p></div><div class="footer-links"><a href="/">Opportunities</a><a href="https://odomav.com/pages/contact/">Contact OAV</a></div></div></footer>
+</body>
+</html>
