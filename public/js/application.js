@@ -73,10 +73,10 @@
       let totalBytes=0;
       for(const input of fileInputs()){const file=input.files?.[0];if(input.required&&!file)throw Error('Upload a PDF for each selected certification and your resume.');if(file){totalBytes+=file.size;if(file.size>10*1024*1024||!file.name.toLowerCase().endsWith('.pdf')||file.type!=='application/pdf')throw Error('Each document must be a PDF under 10 MB.')}}
       if(totalBytes>30*1024*1024)throw Error('Combined application PDFs must be under 30 MB.');
-      if(certSection.querySelector('input[name="certifications"]:checked')){
+      if(certSection.querySelector('input[name="certifications"]:checked')||form.querySelector('input[name="partner_share_consent"]:checked')){
         const capability=await fetch(cfg.supabaseUrl+'/functions/v1/network-application?capabilities=1',{headers:{apikey:cfg.publishableKey}}).catch(()=>null);
         const features=await capability?.json().catch(()=>({}));
-        if(!capability?.ok||features?.certification_uploads!==true)throw Error('Certification uploads are temporarily unavailable. Your application has not been sent; please try again shortly.');
+        if(!capability?.ok||features?.certification_uploads!==true)throw Error('Credential uploads and partner sharing are temporarily unavailable. Your application has not been sent; please try again shortly.');
       }
       if(phone)phone.value=formatPhone(phone.value);
       const response=await fetch(cfg.supabaseUrl+'/functions/v1/network-application',{method:'POST',headers:{apikey:cfg.publishableKey},body:new FormData(form)});
