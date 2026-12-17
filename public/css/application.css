@@ -27,18 +27,37 @@
 
 /* Crew skills and document controls share the light Odom AV intake theme. */
 .application-card select{appearance:none;-webkit-appearance:none;padding-right:58px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none'%3E%3Cpath d='m5 7.5 5 5 5-5' stroke='%2324444f' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-size:18px;background-position:right 24px center}
-.application-skill-builder{display:grid;gap:9px;min-width:0}
-.application-skill-builder>label{color:#24444f;font-size:.88rem;font-weight:700}
-.application-skill-controls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:stretch}
-.application-skill-controls select{min-width:0}
-.application-add-skill{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:52px;padding:12px 18px;border:1px solid #0d96a4;border-radius:12px;background:#e9f9fa;color:#086d7a;font:inherit;font-size:.88rem;font-weight:800;cursor:pointer;white-space:nowrap}
-.application-add-skill:hover{background:#d9f3f5}.application-add-skill span{font-size:1.3rem;line-height:1}
-.application-skill-builder>p{margin:0;color:#617982;font-size:.85rem;line-height:1.5}
-.application-skills{display:flex;flex-wrap:wrap;gap:8px;min-height:40px;padding:2px 0}
-.application-skills__empty{align-self:center;color:#8298a1;font-size:.88rem}
-.application-skill{display:inline-flex;align-items:center;gap:8px;max-width:100%;padding:5px 6px 5px 13px;border:1px solid #a9dce2;border-radius:999px;background:#eaf8fa;color:#17505a;font-size:.82rem;font-weight:700}
-.application-skill>span{overflow-wrap:anywhere}.application-skill button{display:grid;place-items:center;flex:none;width:25px;height:25px;border:0;border-radius:50%;background:#ccecef;color:#17505a;font:inherit;font-size:1.15rem;line-height:1;cursor:pointer}
-.application-skill button:hover{background:#b5e3e8}
+.application-skill-builder{display:grid;gap:15px;min-width:0}
+.application-skill-builder__heading strong{display:block;color:#24444f;font-size:.9rem}
+.application-skill-builder__heading p{margin:5px 0 0;color:#617982;font-size:.84rem;line-height:1.5}
+.application-skill-board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:stretch;min-width:0}
+.application-skill-panel{min-width:0;border:1px solid #c8dfe4;border-radius:16px;background:#f7fbfc;padding:15px}
+.application-skill-panel--selected{background:#eaf8fa;border-color:#91d9e1}
+.application-skill-panel h3{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 0 14px;color:#17313e;font-size:.9rem}
+.application-skill-panel h3 span{color:#087b89;font-size:.75rem;font-weight:700;white-space:nowrap}
+.application-skill-groups{display:grid;gap:15px;max-height:490px;overflow:auto;padding-right:5px;scrollbar-color:#8dcbd1 #e8f2f4;scrollbar-width:thin}
+.application-skill-group h4{margin:0 0 8px;color:#55717b;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase}
+.application-skill-options,.application-skills{display:flex;flex-wrap:wrap;align-content:start;gap:8px;min-height:34px}
+.application-skill-board button[data-skill]{display:inline-flex;align-items:center;gap:7px;max-width:100%;padding:8px 11px;border:1px solid #bdd8de;border-radius:999px;background:#fff;color:#24444f;font:inherit;font-size:.77rem;font-weight:700;line-height:1.25;text-align:left;cursor:pointer;transition:background .2s ease,border-color .2s ease,box-shadow .2s ease}
+.application-skill-board button[data-skill]::before{content:'+';flex:none;display:grid;place-items:center;width:17px;height:17px;border-radius:50%;background:#e3f4f6;color:#087b89;font-size:.9rem;line-height:1}
+.application-skill-board button[data-skill]:hover,.application-skill-board button[data-skill]:focus-visible{border-color:#008e9e;box-shadow:0 0 0 3px rgba(0,185,200,.12);outline:none}
+.application-skills button[data-skill]{border-color:#0d96a4;background:#d8f3f5;color:#075b65}
+.application-skills button[data-skill]::before{content:'−';background:#b9e9ed}
+.application-skills__empty{margin:0;color:#617982;font-size:.84rem;line-height:1.5}
+.application-certifications{display:grid;gap:15px}
+.application-cert-group{border:1px solid #d6e7eb;border-radius:14px;padding:15px;background:#f9fcfd}
+.application-cert-group h3{margin:0 0 11px;color:#17313e;font-size:.9rem}
+.application-cert-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.application-cert-option{min-width:0;border:1px solid #d2e4e8;border-radius:11px;background:#fff;padding:11px}
+.application-cert-option.is-selected{border-color:#0d96a4;background:#f0fbfc}
+.application-cert-option>label{display:flex;align-items:flex-start;gap:9px;cursor:pointer;font-size:.83rem;line-height:1.35}
+.application-card input[type=checkbox]{appearance:auto;-webkit-appearance:checkbox;flex:none;width:17px;height:17px;min-width:17px;margin:1px 0 0;padding:0;border:0;border-radius:0;background:transparent;accent-color:#008e9e;box-shadow:none}
+.application-cert-file{margin-top:12px}
+.application-cert-file>span:first-child{font-size:.78rem}
+.application-data-notice{border:1px solid #a8dce2;border-radius:14px;background:#f0fafb;padding:17px}
+.application-data-notice h2{margin:0 0 6px;color:#17313e;font-size:1rem}
+.application-data-notice p{margin:0;color:#3d5d66;font-size:.83rem;line-height:1.55}
+.application-card .application-consent{display:flex;align-items:flex-start;gap:10px;margin-top:14px;color:#17313e;font-size:.82rem;font-weight:600;line-height:1.5;cursor:pointer}
 .application-file{position:relative;align-content:start;cursor:pointer}
 .application-file>span:first-child{display:grid;gap:5px}
 .application-file__control{display:flex;align-items:center;gap:12px;min-width:0;min-height:58px;padding:9px 12px;border:1px solid #bfd5dc;border-radius:12px;background:#fff}
@@ -47,4 +66,6 @@
 .application-file.has-file .application-file__control{border-color:#0d96a4;background:#f7fdfd}.application-file.has-file .application-file__name{color:#24444f;font-weight:700}
 .application-file input[type=file]{position:absolute;width:1px;height:1px;padding:0;margin:0;opacity:0;overflow:hidden}
 .application-file:focus-within .application-file__control{border-color:#008e9e;box-shadow:0 0 0 3px rgba(0,185,200,.17)}
-@media(max-width:600px){.application-skill-controls{grid-template-columns:1fr}.application-add-skill{width:100%}.application-file__control{align-items:flex-start;flex-direction:column;gap:8px}}
+@media(max-width:700px){.application-skill-board{grid-template-columns:1fr}.application-skill-groups{max-height:350px}}
+@media(max-width:600px){.application-cert-options{grid-template-columns:1fr}.application-file__control{align-items:flex-start;flex-direction:column;gap:8px}}
+@media(prefers-reduced-motion:reduce){.application-skill-board button[data-skill]{transition:none}}
